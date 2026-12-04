@@ -91,7 +91,10 @@ static void print_logo() {
     console::set_color(VGA_WHITE, VGA_BLACK);
     console::write("SharX Operating System\n"
                    "Version " SHARKX_VERSION_STRING "\n"
-                   "x86 32-BIT\n\n");
+                   "x86 32-BIT\n");
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    for (u32 i = 0; i < console::vga_width(); i++) console::putc('=');
+    console::write("\n\n");
     console::reset_color();
 }
 static void boot_banner() {
@@ -159,6 +162,8 @@ extern "C" void kmain(u32 magic, u32 info_addr) {
 
     kstd::sti();
 
+    time::sleep_ms(3000);
+    console::clear();
     print_logo();
     console::set_color(VGA_DARK_GREY, VGA_BLACK);
     kprintf("Kernel initialisation complete. %u threads running.\n",
