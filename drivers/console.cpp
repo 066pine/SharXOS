@@ -53,6 +53,8 @@ void init() {
     vga::init();
     serial::init();
     g_mirror = true;
+    serial::write("\x1b[8;50;120t");
+    serial::write("\x1b[1 q");
 }
 
 void clear() {
@@ -308,7 +310,7 @@ void klog(const char* tag, const char* fmt, ...) {
     va_end(ap);
     console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
     kprintf("[ %s ] ", tag);
-    console::set_color(VGA_LIGHT_GREY, VGA_BLACK);
+    console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
     kprintf("%s\n", buf);
 }
 

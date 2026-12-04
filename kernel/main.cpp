@@ -62,39 +62,8 @@ static void memwatch_entry(void*) {
 }
 
 // ---------------------------------------------------------------------- boot
-static void print_panel_border() {
-    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    console::write(" +");
-    for (u32 i = 0; i < 76; i++) console::putc('-');
-    console::write("+ \n");
-    console::reset_color();
-}
-
-static void print_panel_blank_row() {
-    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    console::write(" |");
-    for (u32 i = 0; i < 76; i++) console::putc(' ');
-    console::write("| \n");
-    console::reset_color();
-}
-
-static void print_panel_row(const char* label, const char* value, VgaColor color) {
-    size_t value_length = strlen(value);
-    size_t value_chars = value_length < 61 ? value_length : 61;
-    console::write(" |  ");
-    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    kprintf("%-10s", label);
-    console::reset_color();
-    console::write(" | ");
-    console::set_color(color, VGA_BLACK);
-    console::write(value, value_chars);
-    console::reset_color();
-    for (size_t i = value_chars; i < 61; i++) console::putc(' ');
-    console::write("| \n");
-}
-
 static void print_logo() {
-    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::set_color(VGA_WHITE, VGA_BLACK);
     console::write(R"logo(                  |)logo" "\\" "\n"
                   R"logo(                  ,-,_                      | )logo" "\\" "\n"
                   R"logo(         -____    \   \         |\          |  )logo" "\\" "\n"
@@ -109,31 +78,23 @@ static void print_logo() {
                   "\\" "\n"
                   R"logo(                __  _____  __  _____            |  /         --
                                                 | /
-                          --_____  ____         |/
+                          --_____  ____         |/)logo");
+    console::write("\n\n");
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::write(R"logo(
+        
+        
+                                ███████ ██   ██  █████  ██████  ██   ██  ██████  ███████
+                                ██      ██   ██ ██   ██ ██   ██  ██ ██  ██    ██ ██
+                                ███████ ███████ ███████ ██████    ███   ██    ██ ███████
+                                     ██ ██   ██ ██   ██ ██   ██  ██ ██  ██    ██      ██
+                                ███████ ██   ██ ██   ██ ██   ██ ██   ██  ██████  ███████
 
-                ███████ ██   ██  █████  ██████  ██   ██  ██████  ███████
-                ██      ██   ██ ██   ██ ██   ██  ██ ██  ██    ██ ██
-                ███████ ███████ ███████ ██████    ███   ██    ██ ███████
-                     ██ ██   ██ ██   ██ ██   ██  ██ ██  ██    ██      ██
-                ███████ ██   ██ ██   ██ ██   ██ ██   ██  ██████  ███████
 )logo");
     console::reset_color();
-
-    console::write("\n");
-    print_panel_border();
-    print_panel_blank_row();
-    print_panel_row("SharXOS", "OPERATING SYSTEM", VGA_LIGHT_CYAN);
-    print_panel_blank_row();
-    print_panel_row("Release", SHARKX_VERSION_STRING, VGA_WHITE);
-    print_panel_row("Platform", SHARKX_ARCH_STRING, VGA_WHITE);
-    print_panel_row("Scheduler", "Round robin, quantum 5 ticks (50 ms)", VGA_WHITE);
-    print_panel_row("Status", "ONLINE - kernel ready", VGA_LIGHT_GREEN);
-    print_panel_blank_row();
-    print_panel_border();
-    console::write("\n");
 }
 static void boot_banner() {
-    console::set_color(VGA_DARK_GREY, VGA_BLACK);
+    console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
     console::write("SharXOS " SHARKX_VERSION_STRING " - " SHARKX_ARCH_STRING
                    " - monolithic kernel\n");
     console::reset_color();
@@ -149,8 +110,10 @@ extern "C" void kmain(u32 magic, u32 info_addr) {
         klog("boot", "multiboot2 handoff ok (magic=0x%x, info=0x%x)",
              magic, info_addr);
         if (bi.bootloader[0]) klog("boot", "bootloader: %s", bi.bootloader);
+        console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
         kprintf("       RAM: %u MB available\n",
                 (unsigned)(bi.available_ram_bytes / (1024 * 1024)));
+        console::reset_color();
     } else {
         klog("boot", "warning: invalid multiboot2 information");
     }
@@ -198,14 +161,18 @@ extern "C" void kmain(u32 magic, u32 info_addr) {
     kstd::sti();
 
     time::sleep_ms(3000);
-    console::clear();
+    g_ready = true;
     print_logo();
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    for (u32 i = 0; i < 120; i++) console::putc('=');
+    console::newline();
+    console::reset_color();
+    apps::draw_monitor_dashboard(false);
     console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
-    kprintf("Kernel initialisation complete. %u threads running.\n",
+    kprintf("Kernel initialisation complete. %u threads running. [OK]\n",
             thread::count());
     console::reset_color();
 
-    g_ready = true;
     shell::init();
     shell::loop();
 }

@@ -64,7 +64,7 @@ EXPECT=(
   "calc1:error: division by zero"
   "editor1:saved 78 bytes to 'story.txt'"
   "editor1:tale.txt"
-  "monitor1:SharXOS system monitor"
+  "monitor1:SYSTEM INFORMATION"
   "monitor1:system monitor closed"
 )
 

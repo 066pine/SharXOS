@@ -204,7 +204,7 @@ void do_reboot() {
 
 namespace shell {
 
-const char* prompt_string = "sharx> ";
+const char* prompt_string = "sharx> |";
 
 void init() {
     g_command_count = 0;
