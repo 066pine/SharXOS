@@ -1,4 +1,4 @@
-// SharkXOS - VGA text mode driver (80x25)
+// SharXOS - VGA text mode driver (80x25)
 #include <drivers/vga.h>
 #include <kernel/string.h>
 

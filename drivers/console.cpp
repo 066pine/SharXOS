@@ -1,4 +1,4 @@
-// SharkXOS - unified console: VGA text mode + serial mirror + formatting
+// SharXOS - unified console: VGA text mode + serial mirror + formatting
 #include <drivers/console.h>
 #include <drivers/vga.h>
 #include <drivers/serial.h>
@@ -8,6 +8,24 @@
 namespace {
 
 bool g_mirror = true;
+
+void emit_ansi_color(VgaColor fg, VgaColor bg) {
+    static const char* const ansi_fg[] = {
+        "30", "34", "32", "36", "31", "35", "33", "37",
+        "90", "94", "92", "96", "91", "95", "93", "97"
+    };
+    static const char* const ansi_bg[] = {
+        "40", "44", "42", "46", "41", "45", "43", "47",
+        "100", "104", "102", "106", "101", "105", "103", "107"
+    };
+
+    if (!g_mirror) return;
+    serial::write("\x1b[");
+    serial::write(ansi_fg[(u8)fg & 0x0F]);
+    serial::putc(';');
+    serial::write(ansi_bg[(u8)bg & 0x0F]);
+    serial::putc('m');
+}
 
 void emit(char c) {
     vga::putc(c);
@@ -37,14 +55,23 @@ void init() {
     g_mirror = true;
 }
 
-void clear() { vga::clear(); }
+void clear() {
+    vga::clear();
+    if (g_mirror) serial::write("\x1b[2J\x1b[H");
+}
 void putc(char c) { emit(c); }
 void write(const char* s) { while (s && *s) emit(*s++); }
 void write(const char* s, size_t n) {
     for (size_t i = 0; i < n; i++) emit(s[i]);
 }
-void set_color(VgaColor f, VgaColor b) { vga::set_color(f, b); }
-void reset_color() { vga::set_color(VGA_LIGHT_GREY, VGA_BLACK); }
+void set_color(VgaColor f, VgaColor b) {
+    vga::set_color(f, b);
+    emit_ansi_color(f, b);
+}
+void reset_color() {
+    vga::set_color(VGA_LIGHT_GREY, VGA_BLACK);
+    emit_ansi_color(VGA_LIGHT_GREY, VGA_BLACK);
+}
 VgaColor fg() { return VGA_LIGHT_GREY; }
 VgaColor bg() { return VGA_BLACK; }
 void newline() { emit('\n'); }

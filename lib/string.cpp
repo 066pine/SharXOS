@@ -1,4 +1,4 @@
-// SharkXOS - freestanding string and memory primitives
+// SharXOS - freestanding string and memory primitives
 #include <kernel/string.h>
 
 extern "C" size_t strlen(const char* s) {

@@ -1,4 +1,4 @@
-// SharkXOS - RAM disk backed virtual file system
+// SharXOS - RAM disk backed virtual file system
 #include <fs/vfs.h>
 #include <security/access.h>
 #include <memory/heap.h>

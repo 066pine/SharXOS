@@ -1,4 +1,4 @@
-// SharkXOS - freestanding math library (no libm, no host OS)
+// SharXOS - freestanding math library (no libm, no host OS)
 #include <lib/kmath.h>
 #include <kernel/string.h>
 

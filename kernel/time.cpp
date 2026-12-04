@@ -1,4 +1,4 @@
-// SharkXOS - Programmable Interval Timer (PIT) time source
+// SharXOS - Programmable Interval Timer (PIT) time source
 #include <kernel/time.h>
 #include <kernel/descriptors.h>
 #include <process/scheduler.h>

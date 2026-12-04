@@ -1,4 +1,4 @@
-// SharkXOS - built-in applications
+// SharXOS - built-in applications
 #pragma once
 #include <kernel/common.h>
 

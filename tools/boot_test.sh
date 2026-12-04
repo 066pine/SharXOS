@@ -1,5 +1,5 @@
 #!/bin/bash
-# SharkXOS automated boot/interaction test over the serial console.
+# SharXOS automated boot/interaction test over the serial console.
 # usage: boot_test.sh <logfile> [seconds_before_input] [command_file]
 set -u
 cd "$(dirname "$0")/.."
@@ -10,10 +10,10 @@ CMDS=${3:-}
 
 if [ -n "$CMDS" ]; then
   ( sleep "$DELAY"; cat "$CMDS"; sleep 6 ) | \
-    timeout 45 qemu-system-i386 -cdrom build/sharkxos.iso -m 128M \
+    timeout 45 qemu-system-i386 -cdrom build/SharXOS.iso -m 128M \
       -display none -serial stdio -monitor none -no-reboot > "$LOG" 2>&1
 else
-  timeout 12 qemu-system-i386 -cdrom build/sharkxos.iso -m 128M \
+  timeout 12 qemu-system-i386 -cdrom build/SharXOS.iso -m 128M \
     -display none -serial stdio -monitor none -no-reboot > "$LOG" 2>&1
 fi
 

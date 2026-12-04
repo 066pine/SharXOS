@@ -1,4 +1,4 @@
-// SharkXOS - kernel heap allocator (boundary-tagged, coalescing free list)
+// SharXOS - kernel heap allocator (boundary-tagged, coalescing free list)
 #pragma once
 #include <kernel/common.h>
 

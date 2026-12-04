@@ -1,4 +1,4 @@
-// SharkXOS - access control model
+// SharXOS - access control model
 #pragma once
 #include <kernel/common.h>
 

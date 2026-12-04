@@ -1,4 +1,4 @@
-// SharkXOS - kernel critical section helpers
+// SharXOS - kernel critical section helpers
 //
 // A single-CPU kernel can use "interrupts off" as its mutual exclusion
 // primitive.  kernel_lock() is nestable: the interrupt flag of the outermost

@@ -1,4 +1,4 @@
-// SharkXOS - freestanding string / memory primitives
+// SharXOS - freestanding string / memory primitives
 #pragma once
 #include <kernel/common.h>
 

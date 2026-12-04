@@ -1,4 +1,4 @@
-// SharkXOS - shell
+// SharXOS - shell
 #pragma once
 #include <kernel/common.h>
 

@@ -1,4 +1,4 @@
-// SharkXOS - system monitor (all values come from live kernel structures)
+// SharXOS - system monitor (all values come from live kernel structures)
 #include <apps/apps.h>
 #include <kernel/string.h>
 #include <kernel/time.h>
@@ -18,7 +18,7 @@ void draw() {
     console::clear();
 
     console::set_color(VGA_BLACK, VGA_LIGHT_CYAN);
-    kprintf(" SharkXOS system monitor                                         ");
+    kprintf(" SharXOS system monitor                                           ");
     console::reset_color();
     console::newline();
 
@@ -29,7 +29,7 @@ void draw() {
     console::set_color(VGA_YELLOW, VGA_BLACK);
     kprintf("SYSTEM\n");
     console::reset_color();
-    kprintf("  SharkXOS %s   %s\n", SHARKX_VERSION_STRING, SHARKX_ARCH_STRING);
+    kprintf("  SharXOS %s   %s\n", SHARKX_VERSION_STRING, SHARKX_ARCH_STRING);
     kprintf("  uptime %llu.%03llu s   kernel %s   paging %s (%u MiB identity)\n",
             (unsigned long long)(time::uptime_ms() / 1000),
             (unsigned long long)(time::uptime_ms() % 1000),

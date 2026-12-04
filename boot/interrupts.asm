@@ -1,4 +1,4 @@
-; SharkXOS - interrupt service routine stubs (IA-32)
+; SharXOS - interrupt service routine stubs (IA-32)
 BITS 32
 
 section .text

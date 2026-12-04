@@ -1,4 +1,4 @@
-// SharkXOS - kernel heap allocator
+// SharXOS - kernel heap allocator
 //
 // The heap lives in a reserved region of kernel BSS (no paging / physical
 // allocator is present yet, see ARCHITECTURE.md). Blocks are 16-byte aligned

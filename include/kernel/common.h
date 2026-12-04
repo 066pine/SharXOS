@@ -1,4 +1,4 @@
-// SharkXOS - common kernel types and low level helpers
+// SharXOS - common kernel types and low level helpers
 #pragma once
 
 #include <stdint.h>

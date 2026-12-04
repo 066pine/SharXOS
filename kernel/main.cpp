@@ -1,4 +1,4 @@
-// SharkXOS - kernel entry point and boot sequence
+// SharXOS - kernel entry point and boot sequence
 #include <kernel/common.h>
 #include <kernel/descriptors.h>
 #include <kernel/multiboot2.h>
@@ -62,44 +62,79 @@ static void memwatch_entry(void*) {
 }
 
 // ---------------------------------------------------------------------- boot
+static void print_panel_border() {
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::write(" +");
+    for (u32 i = 0; i < 76; i++) console::putc('-');
+    console::write("+ \n");
+    console::reset_color();
+}
+
+static void print_panel_blank_row() {
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::write(" |");
+    for (u32 i = 0; i < 76; i++) console::putc(' ');
+    console::write("| \n");
+    console::reset_color();
+}
+
+static void print_panel_row(const char* label, const char* value, VgaColor color) {
+    size_t value_length = strlen(value);
+    size_t value_chars = value_length < 61 ? value_length : 61;
+    console::write(" |  ");
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    kprintf("%-10s", label);
+    console::reset_color();
+    console::write(" | ");
+    console::set_color(color, VGA_BLACK);
+    console::write(value, value_chars);
+    console::reset_color();
+    for (size_t i = value_chars; i < 61; i++) console::putc(' ');
+    console::write("| \n");
+}
+
 static void print_logo() {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    console::write(R"logo(
-                                            |\                     
-                  ,-,_                      | \                         
-         -____    \   \         |\          |  \                        
-                   \   \        | i_________|   \_______________________        
-                    \   \    --'--'                                    /       
-              -=#    \   '-'`                                __o_ __   /        
-                      \                            /                  /         
-            -=##       |   ,.--,,                ,/    ,. -(((  _____/          
-                       |  /      \ |             |    |        /^^^^`           
-              -=###    |/         \|/--.  ,,,____|    |       /                 
-                                       |/        |   /---.____\                 
-                __  _____  __  _____            |  /         --                
-                                                | /                            
+    console::write(R"logo(                  |)logo" "\\" "\n"
+                  R"logo(                  ,-,_                      | )logo" "\\" "\n"
+                  R"logo(         -____    \   \         |\          |  )logo" "\\" "\n"
+                  R"logo(                   \   \        | i_________|   \_______________________
+                    \   \    --'--'                                    /
+              -=#    \   '-'`                                __o_ __   /
+                      \                            /                  /
+            -=##       |   ,.--,,                ,/    ,. -(((  _____/
+                       |  /      \ |             |    |        /^^^^`
+              -=###    |/         \|/--.  ,,,____|    |       /
+                                       |/        |   /---.____)logo"
+                  "\\" "\n"
+                  R"logo(                __  _____  __  _____            |  /         --
+                                                | /
                           --_____  ____         |/
-                                                                                
-                  _____  _                  __   __  ____   _____             
-                 / ____|| |                 \ \ / / / __ \ / ____|            
-                | (___  | |__    __ _  _ __  \ V / | |  | | (___              
-                 \___ \ | '_ \  / _` || '__|  > <  | |  | |\___ \             
-                 ____) || | | || (_| || |    / . \ | |__| |____) |            
-                |_____/ |_| |_| \__,_||_|   /_/ \_\ \____/|_____/
-)logo")
-;
-    console::set_color(VGA_WHITE, VGA_BLACK);
-    console::write("SharX Operating System\n"
-                   "Version " SHARKX_VERSION_STRING "\n"
-                   "x86 32-BIT\n");
-    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    for (u32 i = 0; i < console::vga_width(); i++) console::putc('=');
-    console::write("\n\n");
+
+                ███████ ██   ██  █████  ██████  ██   ██  ██████  ███████
+                ██      ██   ██ ██   ██ ██   ██  ██ ██  ██    ██ ██
+                ███████ ███████ ███████ ██████    ███   ██    ██ ███████
+                     ██ ██   ██ ██   ██ ██   ██  ██ ██  ██    ██      ██
+                ███████ ██   ██ ██   ██ ██   ██ ██   ██  ██████  ███████
+)logo");
     console::reset_color();
+
+    console::write("\n");
+    print_panel_border();
+    print_panel_blank_row();
+    print_panel_row("SharXOS", "OPERATING SYSTEM", VGA_LIGHT_CYAN);
+    print_panel_blank_row();
+    print_panel_row("Release", SHARKX_VERSION_STRING, VGA_WHITE);
+    print_panel_row("Platform", SHARKX_ARCH_STRING, VGA_WHITE);
+    print_panel_row("Scheduler", "Round robin, quantum 5 ticks (50 ms)", VGA_WHITE);
+    print_panel_row("Status", "ONLINE - kernel ready", VGA_LIGHT_GREEN);
+    print_panel_blank_row();
+    print_panel_border();
+    console::write("\n");
 }
 static void boot_banner() {
     console::set_color(VGA_DARK_GREY, VGA_BLACK);
-    console::write("SharkXOS " SHARKX_VERSION_STRING " - " SHARKX_ARCH_STRING
+    console::write("SharXOS " SHARKX_VERSION_STRING " - " SHARKX_ARCH_STRING
                    " - monolithic kernel\n");
     console::reset_color();
 }
@@ -165,7 +200,7 @@ extern "C" void kmain(u32 magic, u32 info_addr) {
     time::sleep_ms(3000);
     console::clear();
     print_logo();
-    console::set_color(VGA_DARK_GREY, VGA_BLACK);
+    console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
     kprintf("Kernel initialisation complete. %u threads running.\n",
             thread::count());
     console::reset_color();

@@ -1,4 +1,4 @@
-// SharkXOS - kernel thread management
+// SharXOS - kernel thread management
 #include <process/thread.h>
 #include <process/scheduler.h>
 #include <memory/heap.h>

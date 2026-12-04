@@ -1,4 +1,4 @@
-// SharkXOS - PS/2 keyboard driver + unified character input queue
+// SharXOS - PS/2 keyboard driver + unified character input queue
 #include <drivers/keyboard.h>
 #include <kernel/string.h>
 

@@ -1,4 +1,4 @@
-// SharkXOS - Multiboot2 structures (informational tags only)
+// SharXOS - Multiboot2 structures (informational tags only)
 #pragma once
 #include <kernel/common.h>
 

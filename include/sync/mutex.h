@@ -1,4 +1,4 @@
-// SharkXOS - mutex / semaphore style synchronisation
+// SharXOS - mutex / semaphore style synchronisation
 #pragma once
 #include <kernel/common.h>
 #include <process/thread.h>

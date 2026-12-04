@@ -1,4 +1,4 @@
-// SharkXOS - system call interface (int 0x80)
+// SharXOS - system call interface (int 0x80)
 #include <kernel/descriptors.h>
 #include <kernel/panic.h>
 #include <kernel/string.h>

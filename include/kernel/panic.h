@@ -1,4 +1,4 @@
-// SharkXOS - kernel panic
+// SharXOS - kernel panic
 #pragma once
 #include <kernel/common.h>
 #include <kernel/descriptors.h>

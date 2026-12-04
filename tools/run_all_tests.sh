@@ -1,5 +1,5 @@
 #!/bin/bash
-# SharkXOS automated regression suite.
+# SharXOS automated regression suite.
 #
 # Every suite boots the real ISO in QEMU with no display and drives the kernel
 # through the serial console, exactly like a human typing at the shell. Logs are
@@ -13,13 +13,13 @@ cd "$(dirname "$0")/.." || exit 1
 OUT=tests/logs
 mkdir -p "$OUT"
 
-if [ ! -f build/sharkxos.iso ]; then
-  echo "error: build/sharkxos.iso not found - run 'make' first" >&2
+if [ ! -f build/SharXOS.iso ]; then
+  echo "error: build/SharXOS.iso not found - run 'make' first" >&2
   exit 1
 fi
 
 QEMU=${QEMU:-qemu-system-i386}
-QFLAGS="-cdrom build/sharkxos.iso -m 128M -display none -serial stdio -monitor none -no-reboot"
+QFLAGS="-cdrom build/SharXOS.iso -m 128M -display none -serial stdio -monitor none -no-reboot"
 
 declare -A TIMEOUT=(
   [smoke1]=40
@@ -64,7 +64,7 @@ EXPECT=(
   "calc1:error: division by zero"
   "editor1:saved 78 bytes to 'story.txt'"
   "editor1:tale.txt"
-  "monitor1:SharkXOS system monitor"
+  "monitor1:SharXOS system monitor"
   "monitor1:system monitor closed"
 )
 
@@ -110,7 +110,7 @@ for suite in "${SUITES[@]}"; do
   fi
 
   if [ $ok -eq 1 ]; then
-    echo "PASS ($(grep -c 'sharkx>' "$log") prompts, qemu exit $code)"
+    echo "PASS ($(grep -c 'sharx>' "$log") prompts, qemu exit $code)"
   else
     echo "FAIL (see $log)"
     overall=1

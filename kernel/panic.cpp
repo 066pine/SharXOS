@@ -1,4 +1,4 @@
-// SharkXOS - kernel panic handler
+// SharXOS - kernel panic handler
 #include <kernel/panic.h>
 #include <drivers/console.h>
 #include <kernel/time.h>

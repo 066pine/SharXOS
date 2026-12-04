@@ -1,4 +1,4 @@
-// SharkXOS - mutexes, deadlock detection and counting semaphores
+// SharXOS - mutexes, deadlock detection and counting semaphores
 #include <sync/mutex.h>
 #include <process/scheduler.h>
 #include <kernel/string.h>

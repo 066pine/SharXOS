@@ -1,4 +1,4 @@
-// SharkXOS - virtual file system over a RAM disk
+// SharXOS - virtual file system over a RAM disk
 #pragma once
 #include <kernel/common.h>
 #include <security/access.h>

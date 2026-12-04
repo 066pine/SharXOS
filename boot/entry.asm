@@ -1,4 +1,4 @@
-; SharkXOS - boot entry (Multiboot2, IA-32)
+; SharXOS - boot entry (Multiboot2, IA-32)
 BITS 32
 
 MB2_MAGIC equ 0xE85250D6

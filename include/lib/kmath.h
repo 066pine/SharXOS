@@ -1,4 +1,4 @@
-// SharkXOS - math library (freestanding, no libm)
+// SharXOS - math library (freestanding, no libm)
 #pragma once
 #include <kernel/common.h>
 

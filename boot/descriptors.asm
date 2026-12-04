@@ -1,4 +1,4 @@
-; SharkXOS - GDT / IDT / TSS low level helpers
+; SharXOS - GDT / IDT / TSS low level helpers
 BITS 32
 
 section .text

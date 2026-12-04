@@ -1,4 +1,4 @@
-// SharkXOS - legacy 32-bit paging (identity map, user accessible)
+// SharXOS - legacy 32-bit paging (identity map, user accessible)
 #pragma once
 #include <kernel/common.h>
 

@@ -1,4 +1,4 @@
-// SharkXOS - console (VGA text mode + COM1 mirror)
+// SharXOS - console (VGA text mode + COM1 mirror)
 #pragma once
 #include <kernel/common.h>
 

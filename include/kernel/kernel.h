@@ -1,4 +1,4 @@
-// SharkXOS - global kernel state
+// SharXOS - global kernel state
 #pragma once
 #include <kernel/common.h>
 

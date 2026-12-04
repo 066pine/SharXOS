@@ -1,4 +1,4 @@
-// SharkXOS - shared terminal UI helpers
+// SharXOS - shared terminal UI helpers
 #include <apps/appui.h>
 #include <drivers/console.h>
 #include <drivers/keyboard.h>

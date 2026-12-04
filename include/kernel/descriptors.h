@@ -1,4 +1,4 @@
-// SharkXOS - descriptor tables and interrupt plumbing
+// SharXOS - descriptor tables and interrupt plumbing
 #pragma once
 #include <kernel/common.h>
 

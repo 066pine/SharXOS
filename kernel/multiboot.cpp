@@ -1,4 +1,4 @@
-// SharkXOS - Multiboot2 information parsing
+// SharXOS - Multiboot2 information parsing
 #include <kernel/multiboot2.h>
 #include <kernel/string.h>
 

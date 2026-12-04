@@ -1,4 +1,4 @@
-// SharkXOS - central interrupt dispatcher
+// SharXOS - central interrupt dispatcher
 #include <kernel/descriptors.h>
 #include <kernel/panic.h>
 #include <kernel/time.h>

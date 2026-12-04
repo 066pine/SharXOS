@@ -1,4 +1,4 @@
-// SharkXOS - access control (logical principals; no hardware isolation yet)
+// SharXOS - access control (logical principals; no hardware isolation yet)
 #include <security/access.h>
 #include <kernel/string.h>
 

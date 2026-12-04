@@ -1,4 +1,4 @@
-// SharkXOS - kernel threads
+// SharXOS - kernel threads
 #pragma once
 #include <kernel/common.h>
 

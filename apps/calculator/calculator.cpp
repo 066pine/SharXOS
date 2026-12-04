@@ -1,4 +1,4 @@
-// SharkXOS - scientific calculator
+// SharXOS - scientific calculator
 #include <apps/apps.h>
 #include <lib/kmath.h>
 #include <kernel/string.h>
@@ -457,7 +457,7 @@ int run_line(const char* line) {
 
 int calculator_repl() {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    kprintf("SharkXOS scientific calculator - type 'help' for commands, 'exit' to leave\n");
+    kprintf("SharXOS scientific calculator - type 'help' for commands, 'exit' to leave\n");
     console::reset_color();
 
     char line[160];
@@ -609,7 +609,7 @@ void ui_status(const char* text, bool ok) {
     g_status_ok = ok;
 }
 
-// The VGA screen is the primary display, but SharkXOS mirrors the console to
+// The VGA screen is the primary display, but SharXOS mirrors the console to
 // COM1 and runs headless by default.  Keep a shadow copy of the 80x25 screen
 // and send only changed rows to the serial terminal, using ANSI cursor
 // addressing, so the same UI is usable from a serial CLI without making every
@@ -750,7 +750,7 @@ void ui_draw_converter() {
 
     // Title bar
     ui_fill(0, 0, 80, 1, ' ', VGA_BLACK, VGA_CYAN);
-    ui_text(2, 0, "SharkXOS Scientific Calculator",
+    ui_text(2, 0, "SharXOS Scientific Calculator",
             VGA_BLACK, VGA_CYAN);
     ui_text(70, 0, "ESC exit", VGA_BLACK, VGA_CYAN);
 
@@ -838,7 +838,7 @@ void ui_draw() {
 
     // title bar
     ui_fill(0, 0, 80, 1, ' ', VGA_BLACK, VGA_CYAN);
-    ui_text(2, 0, "SharkXOS Scientific Calculator", VGA_BLACK, VGA_CYAN);
+    ui_text(2, 0, "SharXOS Scientific Calculator", VGA_BLACK, VGA_CYAN);
     ui_text(80 - 10, 0, "ESC exit", VGA_BLACK, VGA_CYAN);
 
     // outer case and display

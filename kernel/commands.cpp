@@ -1,4 +1,4 @@
-// SharkXOS - shell commands for the kernel subsystems
+// SharXOS - shell commands for the kernel subsystems
 #include <kernel/shell.h>
 #include <kernel/string.h>
 #include <kernel/time.h>

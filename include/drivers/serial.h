@@ -1,4 +1,4 @@
-// SharkXOS - 16550 UART serial driver (COM1)
+// SharXOS - 16550 UART serial driver (COM1)
 #pragma once
 #include <kernel/common.h>
 

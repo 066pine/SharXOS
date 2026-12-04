@@ -5,7 +5,7 @@ Once upon a time there was a shark.
 It swam in the kernel.
 :l
 :e 2 It swam in ring 0.
-:i 1 The SharkXOS chronicle
+:i 1 The SharXOS chronicle
 :l
 :w
 :q

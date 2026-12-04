@@ -1,4 +1,4 @@
-// SharkXOS - shared terminal UI helpers for the built-in applications
+// SharXOS - shared terminal UI helpers for the built-in applications
 #pragma once
 #include <kernel/common.h>
 

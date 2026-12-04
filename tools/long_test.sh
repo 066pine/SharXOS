@@ -6,6 +6,6 @@ CMDS=${2:-}
 TMO=${3:-120}
 DELAY=${4:-5}
 ( sleep "$DELAY"; cat "$CMDS"; sleep 20 ) | \
-  timeout "$TMO" qemu-system-i386 -cdrom build/sharkxos.iso -m 128M \
+  timeout "$TMO" qemu-system-i386 -cdrom build/SharXOS.iso -m 128M \
     -display none -serial stdio -monitor none -no-reboot > "$LOG" 2>&1
 echo "=== exit $? ==="

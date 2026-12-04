@@ -1,4 +1,4 @@
-# SharkXOS - ignored files
+# SharXOS - ignored files
 # Build output: kernel, ISO, objects, generated dependency files
 /build/
 *.o

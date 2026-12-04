@@ -1,4 +1,4 @@
-// SharkXOS - time keeping (PIT)
+// SharXOS - time keeping (PIT)
 #pragma once
 #include <kernel/common.h>
 

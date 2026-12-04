@@ -1,4 +1,4 @@
-// SharkXOS - ring 3 demonstration payload and control
+// SharXOS - ring 3 demonstration payload and control
 #include <kernel/common.h>
 #include <kernel/descriptors.h>
 #include <kernel/paging.h>

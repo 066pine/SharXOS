@@ -1,4 +1,4 @@
-// SharkXOS - preemptive round robin scheduler
+// SharXOS - preemptive round robin scheduler
 #pragma once
 #include <kernel/common.h>
 #include <kernel/descriptors.h>

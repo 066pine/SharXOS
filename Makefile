@@ -1,4 +1,4 @@
-# SharkXOS - build system
+# SharXOS - build system
 # Target: x86 32-bit (IA-32), Multiboot2, GRUB 2, QEMU
 
 CROSS_PREFIX := $(shell command -v i686-elf-g++ >/dev/null 2>&1 && echo i686-elf- || echo "")
@@ -21,7 +21,7 @@ AS      := nasm
 BUILD   := build
 OBJDIR  := $(BUILD)/obj
 KERNEL  := $(BUILD)/kernel.elf
-ISO     := $(BUILD)/sharkxos.iso
+ISO     := $(BUILD)/SharXOS.iso
 ISODIR  := $(BUILD)/iso
 
 CXXFLAGS := $(HOST32) -std=c++17 -O2 -g \
@@ -115,7 +115,7 @@ clean:
 	@echo "  CLN  build/ removed"
 
 help:
-	@echo "SharkXOS build targets:"
+	@echo "SharXOS build targets:"
 	@echo "  make        build kernel, verify format, create ISO"
 	@echo "  make iso    build the bootable ISO"
 	@echo "  make run    boot the ISO in QEMU (headless serial console)"

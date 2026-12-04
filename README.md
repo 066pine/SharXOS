@@ -1,6 +1,6 @@
-# SharkXOS
+# SharXOS
 
-SharkXOS is a small monolithic operating system for **32-bit x86 (IA-32)**. It
+SharXOS is a small monolithic operating system for **32-bit x86 (IA-32)**. It
 is written in freestanding C++17 and NASM assembly, boots through **GRUB 2 /
 Multiboot 2**, and runs under **QEMU**. The kernel owns the machine from the
 first instruction: it installs its own GDT, IDT and interrupt controller, drives
@@ -41,7 +41,7 @@ loader and no user-space program loader; the only allocator is the kernel heap.
 ## Boot output
 
 ```text
-SharkXOS 1.0.0 - x86 32-bit (IA-32) - monolithic kernel
+SharXOS 1.0.0 - x86 32-bit (IA-32) - monolithic kernel
 [boot] multiboot2 handoff ok (magic=0x36d76289, info=0x...)
 [gdt] GDT/TSS loaded: kernel CS=0x8 DS=0x10, user CS=0x1b DS=0x23
 [idt] IDT loaded (256 gates), PIC remapped to 0x20-0x2f
@@ -52,7 +52,7 @@ SharkXOS 1.0.0 - x86 32-bit (IA-32) - monolithic kernel
 ...
 Kernel initialisation complete. 4 threads running.
 Type 'help' for the command list. Built-in apps: calc, editor, files, monitor.
-sharkx>
+sharx>
 ```
 
 ## Requirements
@@ -85,11 +85,11 @@ make run GUI=1  # boot with a QEMU window (requires a desktop)
 The build produces:
 
 - `build/kernel.elf` - the 32-bit Multiboot 2 kernel
-- `build/sharkxos.iso` - the bootable GRUB image
+- `build/SharXOS.iso` - the bootable GRUB image
 
 In the default headless mode the VGA text console is mirrored to COM1, and
 keyboard input is accepted from the same terminal. Type commands at the
-`sharkx>` prompt. Use `shutdown` or `reboot` from the shell to leave QEMU.
+`sharx>` prompt. Use `shutdown` or `reboot` from the shell to leave QEMU.
 
 ## Build targets
 
@@ -136,7 +136,7 @@ threads
 scheduler
 ls
 touch notes.txt
-write notes.txt hello from SharkXOS
+write notes.txt hello from SharXOS
 cat notes.txt
 calc
 calc ui
@@ -158,7 +158,7 @@ Core shell:
 | `about` | Kernel, architecture and build summary |
 | `version` | Version and compiler/build timestamp |
 | `uptime` | Time since boot and PIT tick count |
-| `logo` | Print the SharkXOS banner |
+| `logo` | Print the SharXOS banner |
 | `echo <text>` | Echo arguments back |
 | `yield` | Voluntarily give up the CPU |
 | `diag` | Console, interrupt and timer diagnostics |
@@ -334,14 +334,14 @@ tools/       build, toolchain and QEMU helper scripts
 build/       generated objects, kernel and ISO (ignored by git)
 ```
 
-## Extending SharkXOS
+## Extending SharXOS
 
 A shell command is a function with the `ShellCommand` signature plus one entry
 in the command table:
 
 ```cpp
 static int cmd_hello(int argc, char** argv) {
-    kprintf("hello from SharkXOS\n");
+    kprintf("hello from SharXOS\n");
     return 0;
 }
 

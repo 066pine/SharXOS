@@ -1,4 +1,4 @@
-// SharkXOS - keyboard driver
+// SharXOS - keyboard driver
 #pragma once
 #include <kernel/common.h>
 

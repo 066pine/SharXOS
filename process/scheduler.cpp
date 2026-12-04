@@ -1,4 +1,4 @@
-// SharkXOS - preemptive round robin scheduler
+// SharXOS - preemptive round robin scheduler
 #include <process/scheduler.h>
 #include <process/thread.h>
 #include <memory/heap.h>

@@ -1,4 +1,4 @@
-// SharkXOS - Interrupt Descriptor Table and 8259 PIC
+// SharXOS - Interrupt Descriptor Table and 8259 PIC
 #include <kernel/descriptors.h>
 #include <kernel/string.h>
 

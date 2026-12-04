@@ -1,4 +1,4 @@
-// SharkXOS - interactive shell
+// SharXOS - interactive shell
 #include <kernel/shell.h>
 #include <kernel/string.h>
 #include <kernel/time.h>
@@ -31,7 +31,7 @@ int cmd_clear(int, char**) {
 
 int cmd_about(int, char**) {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    console::write("SharkXOS " SHARKX_VERSION_STRING "\n");
+    console::write("SharXOS " SHARKX_VERSION_STRING "\n");
     console::reset_color();
     kprintf("  Architecture : %s\n", SHARKX_ARCH_STRING);
     kprintf("  Kernel       : monolithic, preemptive round robin\n");
@@ -42,7 +42,7 @@ int cmd_about(int, char**) {
 }
 
 int cmd_version(int, char**) {
-    kprintf("SharkXOS version %s (%s)\n", SHARKX_VERSION_STRING, SHARKX_ARCH_STRING);
+    kprintf("SharXOS version %s (%s)\n", SHARKX_VERSION_STRING, SHARKX_ARCH_STRING);
     kprintf("kernel build %s %s, gcc %s\n", kernel::build_date(), kernel::build_time(),
             kernel::compiler());
     return 0;
@@ -61,16 +61,30 @@ int cmd_uptime(int, char**) {
 
 int cmd_logo(int, char**) {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    console::write(
-        "   _____ _               _    __  __\n"
-        "  / ____| |             | |  |  \\/  |\n"
-        " | (___ | |__   __ _ _ __| | _| \\  / |\n"
-        "  \\___ \\| '_ \\ / _` | '__| |/ / |\\/| |\n"
-        "  ____) | | | | (_| | |  |   <| |  | |\n"
-        " |_____/|_| |_|\\__,_|_|  |_|\\_\\_|  |_|\n");
+    console::write(R"logo(                  |)logo" "\\" "\n"
+                  R"logo(                  ,-,_                      | )logo" "\\" "\n"
+                  R"logo(         -____    \   \         |\          |  )logo" "\\" "\n"
+                  R"logo(                   \   \        | i_________|   \_______________________
+                    \   \    --'--'                                    /
+              -=#    \   '-'`                                __o_ __   /
+                      \                            /                  /
+            -=##       |   ,.--,,                ,/    ,. -(((  _____/
+                       |  /      \ |             |    |        /^^^^`
+              -=###    |/         \|/--.  ,,,____|    |       /
+                                       |/        |   /---.____)logo"
+                  "\\" "\n"
+                  R"logo(                __  _____  __  _____            |  /         --
+                                                | /
+                          --_____  ____         |/
+
+                ███████ ██   ██  █████  ██████  ██   ██  ██████  ███████
+                ██      ██   ██ ██   ██ ██   ██  ██ ██  ██    ██ ██
+                ███████ ███████ ███████ ██████    ███   ██    ██ ███████
+                     ██ ██   ██ ██   ██ ██   ██  ██ ██  ██    ██      ██
+                ███████ ██   ██ ██   ██ ██   ██ ██   ██  ██████  ███████
+)logo");
     console::reset_color();
-    kprintf("             SHARKXOS\n             Version " SHARKX_VERSION_STRING
-            "\n             x86 32-BIT\n");
+
     return 0;
 }
 
@@ -96,7 +110,7 @@ static bool g_shutdown_requested = false;
 static u32 g_reboot_requested = false;
 
 int cmd_shutdown(int, char**) {
-    kprintf("shutting down SharkXOS...\n");
+    kprintf("shutting down SharXOS...\n");
     kprintf("(ACPI power off via QEMU)\n");
     g_shutdown_requested = true;
     return 0;
@@ -109,7 +123,7 @@ int cmd_reboot(int, char**) {
 }
 
 int cmd_diag(int, char**) {
-    kprintf("SharkXOS diagnostics\n");
+    kprintf("SharXOS diagnostics\n");
     kprintf("  VGA text buffer : 0x%x (%ux%u)\n", (unsigned)(u32)console::vga_buffer(),
             console::vga_width(), console::vga_height());
 
@@ -142,7 +156,7 @@ int cmd_diag(int, char**) {
 }
 
 int cmd_help(int, char**) {
-    kprintf("SharkXOS shell commands (%u registered):\n", g_command_count);
+    kprintf("SharXOS shell commands (%u registered):\n", g_command_count);
     for (u32 i = 0; i < g_command_count; i++) {
         console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
         kprintf("  %-12s", g_commands[i]->name);
@@ -155,10 +169,10 @@ int cmd_help(int, char**) {
 const ShellCommandEntry CORE_COMMANDS[] = {
     {"help",     "list all commands",                    cmd_help},
     {"clear",    "clear the screen",                     cmd_clear},
-    {"about",    "about SharkXOS",                       cmd_about},
+    {"about",    "about SharXOS",                        cmd_about},
     {"version",  "kernel version and build information",  cmd_version},
     {"uptime",   "time since boot",                      cmd_uptime},
-    {"logo",     "print the SharkXOS boot logo",         cmd_logo},
+    {"logo",     "print the SharXOS boot logo",          cmd_logo},
     {"echo",     "echo the arguments back",              cmd_echo},
     {"yield",    "voluntarily give up the CPU",          cmd_yield},
     {"diag",     "run console / timer diagnostics",      cmd_diag},
@@ -190,7 +204,7 @@ void do_reboot() {
 
 namespace shell {
 
-const char* prompt_string = "sharkx> ";
+const char* prompt_string = "sharx> ";
 
 void init() {
     g_command_count = 0;

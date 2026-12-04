@@ -1,4 +1,4 @@
-// SharkXOS - 32-bit paging with an identity map
+// SharXOS - 32-bit paging with an identity map
 //
 // Paging is required for a real ring 3 transition (the U/S bit).  The kernel
 // maps the low 64 MiB identity (physical == virtual) with the user bit set,

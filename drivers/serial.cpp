@@ -1,4 +1,4 @@
-// SharkXOS - 16550 UART driver (COM1)
+// SharXOS - 16550 UART driver (COM1)
 #include <drivers/serial.h>
 
 namespace serial {

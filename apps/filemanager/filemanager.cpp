@@ -1,4 +1,4 @@
-// SharkXOS - terminal file manager
+// SharXOS - terminal file manager
 #include <apps/apps.h>
 #include <apps/appui.h>
 #include <fs/vfs.h>
@@ -157,7 +157,7 @@ namespace apps {
 
 int filemanager_main(int, char**) {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    kprintf("SharkXOS file manager - 'help' for commands, 'exit' to leave\n");
+    kprintf("SharXOS file manager - 'help' for commands, 'exit' to leave\n");
     console::reset_color();
     list_files();
 

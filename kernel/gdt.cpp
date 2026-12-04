@@ -1,4 +1,4 @@
-// SharkXOS - Global Descriptor Table, TSS
+// SharXOS - Global Descriptor Table, TSS
 #include <kernel/descriptors.h>
 #include <kernel/string.h>
 #include <drivers/console.h>

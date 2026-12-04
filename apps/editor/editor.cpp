@@ -1,4 +1,4 @@
-// SharkXOS - terminal text editor
+// SharXOS - terminal text editor
 #include <apps/apps.h>
 #include <apps/appui.h>
 #include <fs/vfs.h>
@@ -270,7 +270,7 @@ int editor_main(int argc, char** argv) {
     }
 
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
-    kprintf("SharkXOS text editor - ':h' for help, ':q' to quit\n");
+    kprintf("SharXOS text editor - ':h' for help, ':q' to quit\n");
     console::reset_color();
 
     if (argc > 1) {
