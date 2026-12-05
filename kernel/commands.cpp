@@ -171,6 +171,89 @@ static int cmd_scheduler(int, char**) {
     return 0;
 }
 
+// --------------------------------------------------------- scheduler demo
+struct SchedTestWorker {
+    char label;
+    volatile u32 steps;
+};
+
+static SchedTestWorker g_schedtest_a;
+static SchedTestWorker g_schedtest_b;
+static const u32 SCHEDTEST_STEPS = 4;
+
+static void schedtest_worker(void* arg) {
+    SchedTestWorker* worker = (SchedTestWorker*)arg;
+    Thread* self = thread::current();
+    u32 id = self ? self->id : 0;
+    u32 quantum = scheduler::stats().quantum_ticks;
+    if (quantum == 0) quantum = 1;
+    u32 busy_ms = ((quantum + 2) * 1000u) / time::hz();
+    if (busy_ms == 0) busy_ms = 1;
+
+    for (u32 step = 1; step <= SCHEDTEST_STEPS; step++) {
+        worker->steps = step;
+        kprintf("  worker %c (id=%u) executing step %u/%u\n",
+                worker->label, id, step, SCHEDTEST_STEPS);
+        time::busy_wait_ms(busy_ms);
+    }
+}
+
+static int cmd_schedtest(int, char**) {
+    if (thread::count() + 2 > THREAD_MAX) {
+        shell::print_error("not enough thread slots for scheduler test");
+        return 1;
+    }
+
+    g_schedtest_a.label = 'A';
+    g_schedtest_a.steps = 0;
+    g_schedtest_b.label = 'B';
+    g_schedtest_b.steps = 0;
+
+    SchedStats before = scheduler::stats();
+    Thread* a = thread::create("sched-A", schedtest_worker, &g_schedtest_a,
+                               8 * 1024, false);
+    Thread* b = thread::create("sched-B", schedtest_worker, &g_schedtest_b,
+                               8 * 1024, false);
+    if (!a || !b) {
+        shell::print_error("cannot create scheduler test threads");
+        return 1;
+    }
+
+    kprintf("scheduler test: two CPU-bound workers; neither calls yield\n");
+    kprintf("workers print from their own thread while running\n");
+
+    kernel_lock();
+    thread::start(a);
+    thread::start(b);
+    kernel_unlock();
+
+    u64 deadline = time::ticks() + 1000;
+    while ((a->state != ThreadState::TERMINATED ||
+            b->state != ThreadState::TERMINATED) &&
+           time::ticks() < deadline) {
+        thread::sleep_ms(2);
+    }
+
+    SchedStats after = scheduler::stats();
+    u64 switch_delta = after.context_switches - before.context_switches;
+    u64 preempt_delta = after.preemptions - before.preemptions;
+    bool done = a->state == ThreadState::TERMINATED &&
+                b->state == ThreadState::TERMINATED &&
+                g_schedtest_a.steps == SCHEDTEST_STEPS &&
+                g_schedtest_b.steps == SCHEDTEST_STEPS;
+    bool pass = done && switch_delta > 0 && preempt_delta > 0 &&
+                a->switches > 0 && b->switches > 0;
+
+    kprintf("  scheduler deltas: context switches=%llu, preemptions=%llu\n",
+            (unsigned long long)switch_delta,
+            (unsigned long long)preempt_delta);
+    kprintf("  worker switches : A=%u, B=%u\n", a->switches, b->switches);
+    console::set_color(pass ? VGA_LIGHT_GREEN : VGA_LIGHT_RED, VGA_BLACK);
+    kprintf("scheduler test: %s\n", pass ? "PASS" : "FAIL");
+    console::reset_color();
+    return pass ? 0 : 1;
+}
+
 // ---------------------------------------------------------------- race demo
 static volatile u32 g_race_counter;
 static volatile u32 g_race_n;
@@ -241,68 +324,108 @@ static int cmd_race(int argc, char** argv) {
 // ------------------------------------------------------------ deadlock demo
 static Mutex* g_dl_a;
 static Mutex* g_dl_b;
-static volatile u32 g_dl_detected_by;
-static volatile u32 g_dl_a_got_b;
-static volatile bool g_dl_a_done;
-static volatile bool g_dl_b_done;
+static volatile bool g_dl_a_holds;
+static volatile bool g_dl_b_holds;
+static volatile bool g_dl_a_unexpected_acquire;
+static volatile bool g_dl_b_unexpected_acquire;
+static bool g_dl_demo_started;
 
 static void dl_thread_a(void*) {
-    mutex::lock(g_dl_a);
-    thread::sleep_ms(150);
-    if (mutex::lock(g_dl_b)) {
-        g_dl_a_got_b = 1;
-        thread::sleep_ms(30);
+    if (!mutex::lock(g_dl_a)) return;
+    g_dl_a_holds = true;
+    while (!g_dl_b_holds) thread::yield();
+
+    if (mutex::lock_for_deadlock_demo(g_dl_b)) {
+        g_dl_a_unexpected_acquire = true;
         mutex::unlock(g_dl_b);
+        mutex::unlock(g_dl_a);
     }
-    mutex::unlock(g_dl_a);
-    g_dl_a_done = true;
 }
 
 static void dl_thread_b(void*) {
-    thread::sleep_ms(50);
-    mutex::lock(g_dl_b);
-    thread::sleep_ms(150);
-    if (!mutex::lock(g_dl_a)) {
-        g_dl_detected_by = thread::current() ? thread::current()->id : 1;
-    } else {
+    if (!mutex::lock(g_dl_b)) return;
+    g_dl_b_holds = true;
+    while (!g_dl_a_holds) thread::yield();
+
+    if (mutex::lock_for_deadlock_demo(g_dl_a)) {
+        g_dl_b_unexpected_acquire = true;
         mutex::unlock(g_dl_a);
+        mutex::unlock(g_dl_b);
     }
-    mutex::unlock(g_dl_b);
-    g_dl_b_done = true;
 }
 
 static int cmd_deadlock(int, char**) {
+    if (g_dl_demo_started) {
+        shell::print_error("deadlock demo is still active; reboot QEMU to reset it");
+        return 1;
+    }
+
     if (!g_dl_a) g_dl_a = mutex::create("dl_mutex_A");
     if (!g_dl_b) g_dl_b = mutex::create("dl_mutex_B");
     if (!g_dl_a || !g_dl_b) { shell::print_error("cannot create mutexes"); return 1; }
 
-    g_dl_detected_by = 0;
-    g_dl_a_got_b = 0;
-    g_dl_a_done = g_dl_b_done = false;
+    g_dl_a_holds = false;
+    g_dl_b_holds = false;
+    g_dl_a_unexpected_acquire = false;
+    g_dl_b_unexpected_acquire = false;
 
-    kprintf("deadlock demo: A locks m1 then m2, B locks m2 then m1\n");
-    Thread* a = thread::create("dl-A", dl_thread_a, nullptr, 8 * 1024);
-    Thread* b = thread::create("dl-B", dl_thread_b, nullptr, 8 * 1024);
-    if (!a || !b) { shell::print_error("cannot create demo threads"); return 1; }
+    if (thread::count() + 2 > THREAD_MAX) {
+        shell::print_error("not enough thread slots for deadlock demo");
+        return 1;
+    }
 
-    while (!g_dl_a_done || !g_dl_b_done) thread::sleep_ms(10);
+    Thread* a = thread::create("dl-A", dl_thread_a, nullptr, 8 * 1024, false);
+    Thread* b = thread::create("dl-B", dl_thread_b, nullptr, 8 * 1024, false);
+    if (!a || !b) {
+        g_dl_demo_started = a || b;
+        shell::print_error("cannot create both demo threads; reboot QEMU before retrying");
+        return 1;
+    }
 
-    kprintf("  circular wait   : thread A waits for m2, thread B waits for m1\n");
-    kprintf("  detection       : %s\n",
-            g_dl_detected_by ? "wait-for cycle found, acquisition aborted" : "not triggered");
-    kprintf("  recovery        : A obtained m2 after B released it -> %s\n",
-            g_dl_a_got_b ? "system continued" : "FAILED");
-    kprintf("  system state    : shell still responsive, both threads terminated\n");
-    kprintf("  Coffman conditions observed: mutual exclusion, hold and wait,\n");
-    kprintf("    no preemption, circular wait\n");
-    kprintf("  prevention      : wait-for cycle detection (this test) and global\n");
-    kprintf("    lock ordering, see 'lockorder'\n");
+    g_dl_demo_started = true;
+    kernel_lock();
+    thread::start(a);
+    thread::start(b);
+    kernel_unlock();
 
-    bool pass = (g_dl_detected_by != 0) && g_dl_a_got_b;
-    console::set_color(pass ? VGA_LIGHT_GREEN : VGA_LIGHT_RED, VGA_BLACK);
-    kprintf("deadlock demo: %s\n", pass ? "PASS" : "FAIL");
+    u64 deadline = time::ticks() + 500;
+    while (!(g_dl_a_holds && g_dl_b_holds &&
+             a->state == ThreadState::WAITING &&
+             b->state == ThreadState::WAITING) &&
+           time::ticks() < deadline) {
+        thread::sleep_ms(1);
+    }
+
+    bool both_blocked = g_dl_a_holds && g_dl_b_holds &&
+                        a->state == ThreadState::WAITING &&
+                        b->state == ThreadState::WAITING &&
+                        a->wait_mutex == g_dl_b &&
+                        b->wait_mutex == g_dl_a &&
+                        g_dl_a->owner == a &&
+                        g_dl_b->owner == b &&
+                        !g_dl_a_unexpected_acquire &&
+                        !g_dl_b_unexpected_acquire;
+
+    kprintf("deadlock demo: two threads acquire mutexes in opposite order\n");
+    kprintf("  A holds %s, waits for %s: %s\n", g_dl_a->name, g_dl_b->name,
+            a->state == ThreadState::WAITING && a->wait_mutex == g_dl_b ?
+                "WAITING" : "not blocked");
+    kprintf("  B holds %s, waits for %s: %s\n", g_dl_b->name, g_dl_a->name,
+            b->state == ThreadState::WAITING && b->wait_mutex == g_dl_a ?
+                "WAITING" : "not blocked");
+    kprintf("  mutex owners       : A=%s, B=%s\n",
+            g_dl_a->owner ? g_dl_a->owner->name : "none",
+            g_dl_b->owner ? g_dl_b->owner->name : "none");
+    kprintf("  both threads blocked: %s\n", both_blocked ? "yes" : "no");
+    kprintf("  shell responsive   : yes\n");
+    kprintf("  solution            : acquire mutexes in one consistent order;");
+    kprintf(" run 'lockorder'\n");
+    kprintf("  reset               : reboot QEMU to reset the demo\n");
+
+    console::set_color(both_blocked ? VGA_LIGHT_GREEN : VGA_LIGHT_RED, VGA_BLACK);
+    kprintf("deadlock demo: %s\n", both_blocked ? "PASS (both workers are blocked)" : "FAIL");
     console::reset_color();
-    return pass ? 0 : 1;
+    return both_blocked ? 0 : 1;
 }
 
 // --------------------------------------------------------- lock order demo
@@ -420,6 +543,139 @@ static int cmd_states(int, char**) {
             seen_term ? " TERMINATED" : "");
     console::set_color(pass ? VGA_LIGHT_GREEN : VGA_LIGHT_RED, VGA_BLACK);
     kprintf("thread states: %s\n", pass ? "PASS" : "FAIL");
+    console::reset_color();
+    return pass ? 0 : 1;
+}
+
+// --------------------------------------------------------- two-thread state demo
+struct ThreadTestRecord {
+    Mutex* gate;
+    volatile bool running_seen;
+    volatile u32 result;
+};
+
+static Mutex* g_threadtest_gate_a;
+static Mutex* g_threadtest_gate_b;
+static ThreadTestRecord g_threadtest_a;
+static ThreadTestRecord g_threadtest_b;
+
+static void threadtest_sum_worker(void* arg) {
+    ThreadTestRecord* record = (ThreadTestRecord*)arg;
+    Thread* self = thread::current();
+    record->running_seen = self && self->state == ThreadState::RUNNING;
+    if (!mutex::lock(record->gate)) return;
+
+    u32 sum = 0;
+    for (u32 i = 1; i <= 20; i++) sum += i;
+    record->result = sum;
+    mutex::unlock(record->gate);
+}
+
+static void threadtest_fibonacci_worker(void* arg) {
+    ThreadTestRecord* record = (ThreadTestRecord*)arg;
+    Thread* self = thread::current();
+    record->running_seen = self && self->state == ThreadState::RUNNING;
+    if (!mutex::lock(record->gate)) return;
+
+    u32 previous = 0;
+    u32 current = 1;
+    for (u32 i = 0; i < 10; i++) {
+        u32 next = previous + current;
+        previous = current;
+        current = next;
+    }
+    record->result = previous;
+    mutex::unlock(record->gate);
+}
+
+static int cmd_threadtest(int, char**) {
+    if (thread::count() + 2 > THREAD_MAX) {
+        shell::print_error("not enough thread slots for thread test");
+        return 1;
+    }
+
+    if (!g_threadtest_gate_a) g_threadtest_gate_a = mutex::create("threadtest-A");
+    if (!g_threadtest_gate_b) g_threadtest_gate_b = mutex::create("threadtest-B");
+    if (!g_threadtest_gate_a || !g_threadtest_gate_b) {
+        shell::print_error("cannot create thread test mutexes");
+        return 1;
+    }
+    if (!mutex::lock(g_threadtest_gate_a)) {
+        shell::print_error("cannot lock thread test gate A");
+        return 1;
+    }
+    if (!mutex::lock(g_threadtest_gate_b)) {
+        mutex::unlock(g_threadtest_gate_a);
+        shell::print_error("cannot lock thread test gate B");
+        return 1;
+    }
+
+    g_threadtest_a.gate = g_threadtest_gate_a;
+    g_threadtest_a.running_seen = false;
+    g_threadtest_a.result = 0;
+    g_threadtest_b.gate = g_threadtest_gate_b;
+    g_threadtest_b.running_seen = false;
+    g_threadtest_b.result = 0;
+
+    Thread* a = thread::create("task-sum", threadtest_sum_worker,
+                               &g_threadtest_a, 8 * 1024, false);
+    Thread* b = thread::create("task-fibonacci", threadtest_fibonacci_worker,
+                               &g_threadtest_b, 8 * 1024, false);
+    if (!a || !b) {
+        mutex::unlock(g_threadtest_gate_b);
+        mutex::unlock(g_threadtest_gate_a);
+        shell::print_error("cannot create both thread test workers");
+        return 1;
+    }
+
+    bool a_new = a->state == ThreadState::NEW;
+    bool b_new = b->state == ThreadState::NEW;
+    kernel_lock();
+    thread::start(a);
+    bool a_ready = a->state == ThreadState::READY;
+    thread::start(b);
+    bool b_ready = b->state == ThreadState::READY;
+    kernel_unlock();
+
+    u64 deadline = time::ticks() + 500;
+    while ((a->state != ThreadState::WAITING ||
+            b->state != ThreadState::WAITING) &&
+           time::ticks() < deadline) {
+        thread::sleep_ms(1);
+    }
+    bool a_waiting = a->state == ThreadState::WAITING;
+    bool b_waiting = b->state == ThreadState::WAITING;
+
+    mutex::unlock(g_threadtest_gate_b);
+    mutex::unlock(g_threadtest_gate_a);
+
+    deadline = time::ticks() + 500;
+    while ((a->state != ThreadState::TERMINATED ||
+            b->state != ThreadState::TERMINATED) &&
+           time::ticks() < deadline) {
+        thread::sleep_ms(1);
+    }
+
+    bool a_terminated = a->state == ThreadState::TERMINATED;
+    bool b_terminated = b->state == ThreadState::TERMINATED;
+    kprintf("thread test: two kernel threads with different tasks\n");
+    kprintf("  task-sum id=%u result=%u\n", a->id, g_threadtest_a.result);
+    kprintf("    NEW=%s READY=%s RUNNING=%s WAITING=%s TERMINATED=%s\n",
+            a_new ? "yes" : "no", a_ready ? "yes" : "no",
+            g_threadtest_a.running_seen ? "yes" : "no",
+            a_waiting ? "yes" : "no", a_terminated ? "yes" : "no");
+    kprintf("  task-fibonacci id=%u result=%u\n", b->id, g_threadtest_b.result);
+    kprintf("    NEW=%s READY=%s RUNNING=%s WAITING=%s TERMINATED=%s\n",
+            b_new ? "yes" : "no", b_ready ? "yes" : "no",
+            g_threadtest_b.running_seen ? "yes" : "no",
+            b_waiting ? "yes" : "no", b_terminated ? "yes" : "no");
+
+    bool pass = a_new && a_ready && g_threadtest_a.running_seen &&
+                a_waiting && a_terminated && g_threadtest_a.result == 210 &&
+                b_new && b_ready && g_threadtest_b.running_seen &&
+                b_waiting && b_terminated && g_threadtest_b.result == 55;
+    console::set_color(pass ? VGA_LIGHT_GREEN : VGA_LIGHT_RED, VGA_BLACK);
+    kprintf("thread test: %s\n", pass ? "PASS" : "FAIL");
     console::reset_color();
     return pass ? 0 : 1;
 }
@@ -777,10 +1033,12 @@ static const ShellCommandEntry SYSTEM_COMMANDS[] = {
     {"memtest",     "run the heap allocator self test",         cmd_memtest},
     {"threads",     "list kernel threads and their states",     cmd_threads},
     {"scheduler",   "scheduler statistics and mutex owners",    cmd_scheduler},
+    {"schedtest",   "show real preemptive execution of two threads", cmd_schedtest},
     {"race",        "race condition vs mutex demonstration",    cmd_race},
     {"deadlock",    "two-mutex deadlock demonstration",         cmd_deadlock},
     {"lockorder",   "deadlock prevention via lock ordering",    cmd_lockorder},
     {"states",      "demonstrate all five thread states",       cmd_states},
+    {"threadtest",  "show two tasks and their thread state changes", cmd_threadtest},
     {"semtest",     "producer/consumer semaphore test",         cmd_semtest},
     {"ls",          "list files in the ramdisk",                cmd_ls},
     {"touch",       "create an empty file",                     cmd_touch},

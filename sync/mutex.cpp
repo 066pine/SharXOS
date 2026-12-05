@@ -133,7 +133,7 @@ bool try_lock(Mutex* m) {
     return false;
 }
 
-bool lock(Mutex* m) {
+static bool lock_impl(Mutex* m, bool detect_cycles) {
     if (!m) return false;
     Thread* cur = thread::current();
     if (!cur) return false;
@@ -164,8 +164,8 @@ bool lock(Mutex* m) {
             return true;
         }
 
-        // Mutex is held: check the wait-for graph before blocking.
-        if (would_deadlock(m, cur)) {
+        // Check the wait-for graph before blocking when cycle detection is enabled.
+        if (detect_cycles && would_deadlock(m, cur)) {
             kernel_unlock();
             return false;    // deadlock avoided, caller decides what to do
         }
@@ -186,6 +186,14 @@ bool lock(Mutex* m) {
         kernel_unlock();
         thread::yield();    // wait queue full: back off and retry
     }
+}
+
+bool lock(Mutex* m) {
+    return lock_impl(m, true);
+}
+
+bool lock_for_deadlock_demo(Mutex* m) {
+    return lock_impl(m, false);
 }
 
 bool unlock(Mutex* m) {
