@@ -24,6 +24,8 @@ namespace mutex {
 void   init();
 Mutex* create(const char* name, bool recursive = false);
 bool   lock(Mutex* m);
+// Bypass cycle detection for the controlled, intentional deadlock demo only.
+bool   lock_for_deadlock_demo(Mutex* m);
 bool   lock_ordered(Mutex* a, Mutex* b);   // deadlock-free ordered acquisition
 bool   try_lock(Mutex* m);
 bool   unlock(Mutex* m);

@@ -134,6 +134,8 @@ memory
 heapinfo
 threads
 scheduler
+threadtest
+schedtest
 ls
 touch notes.txt
 write notes.txt hello from SharXOS
@@ -174,13 +176,15 @@ Memory and scheduling:
 | `threads` | Thread table with states, CPU ticks and wait targets |
 | `scheduler` | Scheduler counters, quantum and mutex owners |
 | `states` | Walk a thread through all five states |
+| `threadtest` | Run two different tasks and report each thread's observed states |
+| `schedtest` | Show two CPU-bound workers being preempted by the round-robin scheduler |
 
 Synchronisation demos:
 
 | Command | Purpose |
 |---|---|
 | `race [n]` | Compare an unsynchronised and a mutex-protected counter |
-| `deadlock` | Show two threads deadlocking on two mutexes |
+| `deadlock` | Intentionally block two threads on opposite mutexes; reboot QEMU to reset |
 | `lockorder` | Show ordered acquisition avoiding the deadlock |
 
 RAM disk:
