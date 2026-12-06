@@ -63,24 +63,8 @@ static void memwatch_entry(void*) {
 
 // ---------------------------------------------------------------------- boot
 static void print_logo() {
-    console::set_color(VGA_WHITE, VGA_BLACK);
-    console::write(R"logo(                  |)logo" "\\" "\n"
-                  R"logo(                  ,-,_                      | )logo" "\\" "\n"
-                  R"logo(         -____    \   \         |\          |  )logo" "\\" "\n"
-                  R"logo(                   \   \        | i_________|   \_______________________
-                    \   \    --'--'                                    /
-              -=#    \   '-'`                                __o_ __   /
-                      \                            /                  /
-            -=##       |   ,.--,,                ,/    ,. -(((  _____/
-                       |  /      \ |             |    |        /^^^^`
-              -=###    |/         \|/--.  ,,,____|    |       /
-                                       |/        |   /---.____)logo"
-                  "\\" "\n"
-                  R"logo(                __  _____  __  _____            |  /         --
-                                                | /
-                          --_____  ____         |/)logo");
-    console::write("\n\n");
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::clear();
     console::write(R"logo(
         
         

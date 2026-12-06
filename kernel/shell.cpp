@@ -34,6 +34,30 @@ int cmd_clear(int, char**) {
 
 int cmd_about(int, char**) {
     console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
+    console::write(R"logo(                  |)logo" "\\" "\n"
+                  R"logo(                  ,-,_                      | )logo" "\\" "\n"
+                  R"logo(         -____    \   \         |\          |  )logo" "\\" "\n"
+                  R"logo(                   \   \        | i_________|   \_______________________
+                    \   \    --'--'                                    /
+              -=#    \   '-'`                                __o_ __   /
+                      \                            /                  /
+            -=##       |   ,.--,,                ,/    ,. -(((  _____/
+                       |  /      \ |             |    |        /^^^^`
+              -=###    |/         \|/--.  ,,,____|    |       /
+                                       |/        |   /---.____)logo"
+                  "\\" "\n"
+                  R"logo(                __  _____  __  _____            |  /         --
+                                                | /
+                          --_____  ____         |/
+
+                ███████ ██   ██  █████  ██████  ██   ██  ██████  ███████
+                ██      ██   ██ ██   ██ ██   ██  ██ ██  ██    ██ ██
+                ███████ ███████ ███████ ██████    ███   ██    ██ ███████
+                     ██ ██   ██ ██   ██ ██   ██  ██ ██  ██    ██      ██
+                ███████ ██   ██ ██   ██ ██   ██ ██   ██  ██████  ███████
+)logo");
+    console::reset_color();
+    console::set_color(VGA_LIGHT_CYAN, VGA_BLACK);
     console::write("SharXOS " SHARKX_VERSION_STRING "\n");
     console::reset_color();
     kprintf("  Architecture : %s\n", SHARKX_ARCH_STRING);
@@ -197,6 +221,68 @@ void power_off() {
     for (;;) { kstd::cli(); kstd::hlt(); }
 }
 
+int read_shell_key() {
+    int c = (u8)keyboard::getchar();
+    if (c != 27) return c;
+
+    char first;
+    time::busy_wait_ms(20);
+    if (!keyboard::try_getchar(&first)) return c;
+    if (first != '[' && first != 'O') {
+        keyboard::unget_char(first);
+        return c;
+    }
+
+    char second;
+    time::busy_wait_ms(20);
+    if (!keyboard::try_getchar(&second)) {
+        keyboard::unget_char(first);
+        return c;
+    }
+
+    switch (second) {
+    case 'A': return keyboard::KEY_UP;
+    case 'B': return keyboard::KEY_DOWN;
+    case 'C': return keyboard::KEY_RIGHT;
+    case 'D': return keyboard::KEY_LEFT;
+    case 'H': return keyboard::KEY_HOME;
+    case 'F': return keyboard::KEY_END;
+    default:
+        keyboard::unget_char(second);
+        keyboard::unget_char(first);
+        return c;
+    }
+}
+
+void replace_input(char* out, int max, int& len, const char* text) {
+    while (len > 0) {
+        console::backspace();
+        len--;
+    }
+    strncpy(out, text, max - 1);
+    out[max - 1] = 0;
+    len = (int)strlen(out);
+    console::write(out);
+}
+
+void remember_command(const char* line) {
+    bool nonempty = false;
+    for (const char* p = line; *p; p++) {
+        if (*p != ' ' && *p != '\t') {
+            nonempty = true;
+            break;
+        }
+    }
+    if (!nonempty) return;
+
+    if (g_history_count == SHELL_HISTORY_MAX) {
+        for (u32 i = 1; i < SHELL_HISTORY_MAX; i++)
+            strcpy(g_history[i - 1], g_history[i]);
+        g_history_count--;
+    }
+    strcpy(g_history[g_history_count++], line);
+}
+
 void do_reboot() {
     kstd::outb(0x64, 0xFE);
     for (volatile int i = 0; i < 1000000; i++) {}
@@ -207,7 +293,7 @@ void do_reboot() {
 
 namespace shell {
 
-const char* prompt_string = "sharx> |";
+const char* prompt_string = "sharx> | ";
 
 void init() {
     g_command_count = 0;
@@ -250,37 +336,61 @@ void print_error(const char* msg) {
 
 static int read_line(char* out, int max) {
     int len = 0;
+    out[0] = 0;
+    int history_pos = (int)g_history_count;
+    char draft[SHELL_LINE_MAX] = {0};
     for (;;) {
-        char c = keyboard::getchar();
+        int key = read_shell_key();
 
-        if (c == '\n') {
+        if (key == '\n') {
             console::putc('\n');
             out[len] = 0;
+            remember_command(out);
             return len;
         }
-        if (c == '\b' || c == 127) {
+        if (key == keyboard::KEY_UP) {
+            if (history_pos > 0) {
+                if (history_pos == (int)g_history_count)
+                    strncpy(draft, out, sizeof(draft) - 1);
+                history_pos--;
+                replace_input(out, max, len, g_history[history_pos]);
+            }
+            continue;
+        }
+        if (key == keyboard::KEY_DOWN) {
+            if (history_pos < (int)g_history_count) {
+                history_pos++;
+                replace_input(out, max, len,
+                              history_pos == (int)g_history_count
+                                  ? draft : g_history[history_pos]);
+            }
+            continue;
+        }
+        if (key == '\b' || key == 127) {
             if (len > 0) {
                 len--;
+                out[len] = 0;
                 console::backspace();
             }
             continue;
         }
-        if (c == 3) {              // Ctrl-C
+        if (key == 3) {            // Ctrl-C
             console::write("^C\n");
             len = 0;
             out[0] = 0;
             return 0;
         }
-        if (c == 12) {             // Ctrl-L
+        if (key == 12) {           // Ctrl-L
             console::clear();
             prompt();
             console::write(out);
             continue;
         }
-        if (c < 32) continue;      // ignore other control characters
+        if (key < 32 || key > 126) continue; // ignore other control/special keys
         if (len < max - 1) {
-            out[len++] = c;
-            console::putc(c);
+            out[len++] = (char)key;
+            out[len] = 0;
+            console::putc((char)key);
         }
     }
 }
