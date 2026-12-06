@@ -204,7 +204,14 @@ VfsError write(const char* name, const u8* data, u32 len, bool append) {
     if (!f) { kernel_unlock(); return VFS_ENOENT; }
     if (!permitted(f, PERM_WRITE)) { g_stats.permission_denials++; kernel_unlock(); return VFS_EACCES; }
 
-    u32 new_size = (append ? f->size : 0) + len;
+    u32 base_size = append ? f->size : 0;
+    // Validate before adding so a large len cannot wrap new_size.
+    if (len > VFS_MAX_FILE_BYTES || base_size > VFS_MAX_FILE_BYTES - len) {
+        g_stats.enospc_count++;
+        kernel_unlock();
+        return VFS_ENOSPC;
+    }
+    u32 new_size = base_size + len;
     if (new_size > VFS_MAX_FILE_BYTES) { g_stats.enospc_count++; kernel_unlock(); return VFS_ENOSPC; }
 
     VfsError e = ensure_capacity(f, new_size, append);

@@ -3,6 +3,7 @@
 #include <kernel/panic.h>
 #include <kernel/string.h>
 #include <kernel/time.h>
+#include <kernel/paging.h>
 #include <drivers/console.h>
 #include <process/thread.h>
 #include <security/access.h>
@@ -21,6 +22,14 @@ extern "C" Registers* syscall_dispatch(Registers* r) {
         const char* s = (const char*)r->ebx;
         u32 len = r->ecx;
         if (len > 1024) len = 1024;
+        // The current kernel identity-maps the first 64 MiB; reject ranges
+        // outside that map before console::write dereferences the user pointer.
+        u32 addr = (u32)s;
+        u32 mapped_limit = paging::mapped_mb() * 1024u * 1024u;
+        if (len && (addr >= mapped_limit || len > mapped_limit - addr)) {
+            r->eax = (u32)-1;
+            break;
+        }
         console::write(s, len);
         r->eax = len;
         break;
