@@ -20,6 +20,9 @@ const ShellCommandEntry* g_commands[48];
 u32 g_command_count = 0;
 
 char g_line[SHELL_LINE_MAX];
+const u32 SHELL_HISTORY_MAX = 16;
+char g_history[SHELL_HISTORY_MAX][SHELL_LINE_MAX];
+u32 g_history_count = 0;
 
 int cmd_help(int, char**);
 
