@@ -7,10 +7,20 @@
 
 typedef int (*ShellCommand)(int argc, char** argv);
 
+enum ShellCommandGroup {
+    SHELL_GROUP_CORE,
+    SHELL_GROUP_MEMORY,
+    SHELL_GROUP_SYNC,
+    SHELL_GROUP_RAMDISK,
+    SHELL_GROUP_SECURITY,
+    SHELL_GROUP_APPS
+};
+
 struct ShellCommandEntry {
     const char* name;
     const char* help;
     ShellCommand handler;
+    ShellCommandGroup group;
 };
 
 namespace shell {

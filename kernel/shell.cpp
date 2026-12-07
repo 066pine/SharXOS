@@ -183,32 +183,45 @@ int cmd_diag(int, char**) {
 }
 
 int cmd_help(int, char**) {
+    static const char* GROUP_NAMES[] = {
+        "Core",
+        "Memory and scheduling",
+        "Synchronisation",
+        "RAM disk",
+        "Access control and ring 3",
+        "Applications"
+    };
+
     kprintf("SharXOS shell commands (%u registered):\n", g_command_count);
-    for (u32 i = 0; i < g_command_count; i++) {
-        console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
-        kprintf("  %-12s", g_commands[i]->name);
-        console::reset_color();
-        kprintf(" %s\n", g_commands[i]->help);
+    for (u32 group = 0; group < SHELL_GROUP_APPS + 1; group++) {
+        kprintf("\n%s:\n", GROUP_NAMES[group]);
+        for (u32 i = 0; i < g_command_count; i++) {
+            if (g_commands[i]->group != (ShellCommandGroup)group) continue;
+            console::set_color(VGA_LIGHT_GREEN, VGA_BLACK);
+            kprintf("  %-12s", g_commands[i]->name);
+            console::reset_color();
+            kprintf(" %s\n", g_commands[i]->help);
+        }
     }
     return 0;
 }
 
 const ShellCommandEntry CORE_COMMANDS[] = {
-    {"help",     "list all commands",                    cmd_help},
-    {"clear",    "clear the screen",                     cmd_clear},
-    {"about",    "about SharXOS",                        cmd_about},
-    {"version",  "kernel version and build information",  cmd_version},
-    {"uptime",   "time since boot",                      cmd_uptime},
-    {"logo",     "print the SharXOS boot logo",          cmd_logo},
-    {"echo",     "echo the arguments back",              cmd_echo},
-    {"yield",    "voluntarily give up the CPU",          cmd_yield},
-    {"diag",     "run console / timer diagnostics",      cmd_diag},
-    {"shutdown", "power off the machine (QEMU ACPI)",    cmd_shutdown},
-    {"reboot",   "reset the machine",                    cmd_reboot},
-    {"calc",     "scientific calculator (ui: calc ui)",  apps::calculator_main},
-    {"editor",   "text editor",                          apps::editor_main},
-    {"files",    "file manager",                         apps::filemanager_main},
-    {"monitor",  "system monitor",                       apps::monitor_main},
+    {"help",     "list all commands",                    cmd_help,       SHELL_GROUP_CORE},
+    {"clear",    "clear the screen",                     cmd_clear,      SHELL_GROUP_CORE},
+    {"about",    "about SharXOS",                        cmd_about,      SHELL_GROUP_CORE},
+    {"version",  "kernel version and build information",  cmd_version,    SHELL_GROUP_CORE},
+    {"uptime",   "time since boot",                      cmd_uptime,     SHELL_GROUP_CORE},
+    {"logo",     "print the SharXOS boot logo",          cmd_logo,       SHELL_GROUP_CORE},
+    {"echo",     "echo the arguments back",              cmd_echo,       SHELL_GROUP_CORE},
+    {"yield",    "voluntarily give up the CPU",          cmd_yield,      SHELL_GROUP_CORE},
+    {"diag",     "run console / timer diagnostics",      cmd_diag,       SHELL_GROUP_CORE},
+    {"shutdown", "power off the machine (QEMU ACPI)",    cmd_shutdown,   SHELL_GROUP_CORE},
+    {"reboot",   "reset the machine",                    cmd_reboot,     SHELL_GROUP_CORE},
+    {"calc",     "scientific calculator (ui: calc ui)",  apps::calculator_main, SHELL_GROUP_APPS},
+    {"editor",   "text editor",                          apps::editor_main,     SHELL_GROUP_APPS},
+    {"files",    "file manager",                         apps::filemanager_main, SHELL_GROUP_APPS},
+    {"monitor",  "system monitor",                       apps::monitor_main,    SHELL_GROUP_APPS},
 };
 
 void power_off() {
