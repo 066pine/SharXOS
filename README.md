@@ -52,7 +52,7 @@ SharXOS 1.0.0 - x86 32-bit (IA-32) - monolithic kernel
 ...
 Kernel initialisation complete. 4 threads running.
 Type 'help' for the command list. Built-in apps: calc, editor, files, monitor.
-sharx>
+sharx> |
 ```
 
 ## Requirements
@@ -101,6 +101,7 @@ keyboard input is accepted from the same terminal. Type commands at the
 | `make run GUI=1` | Boot with a QEMU window |
 | `make debug` | Start QEMU paused with a GDB stub on `tcp::1234` |
 | `make check` | Verify that the kernel is ELF32 and has a Multiboot 2 header |
+| `make test` | Run the serial-console smoke test over QEMU |
 | `make clean` | Remove `build/` |
 | `make help` | Print the available targets |
 
@@ -113,6 +114,22 @@ i686-elf-gdb build/kernel.elf -ex 'target remote :1234'
 
 If no cross GDB is installed, a host `gdb` that understands i386 works as well.
 
+## Testing
+
+`make test` boots the ISO and feeds `tests/smoke1.txt` through the serial
+console. The full serial-console regression suite is in
+`tools/run_all_tests.sh`; it starts the real ISO for each suite and checks the
+captured boot log for expected output:
+
+```bash
+make
+bash tools/run_all_tests.sh
+bash tools/run_all_tests.sh smoke1 smoke2 vfs2  # selected suites
+```
+
+Suite logs are written to `tests/logs/`, and longer targeted runs can be driven
+with `tools/long_test.sh`.
+
 ## Using the shell
 
 The shell reads one line at a time (up to 127 characters, up to 8 arguments)
@@ -120,6 +137,7 @@ and matches command names exactly.
 
 - `Ctrl-C` cancels the current line.
 - `Ctrl-L` clears the screen and redraws the prompt.
+- `Up` and `Down` recall the 16 most recent non-empty commands.
 - `help` prints the authoritative command list.
 - `about`, `version` and `uptime` report build and runtime information.
 - `diag` checks the VGA buffer, interrupt state and PIT.
@@ -173,6 +191,7 @@ Memory and scheduling:
 |---|---|
 | `memory` | Physical memory, heap and RAM-disk summary |
 | `heapinfo` | Heap statistics and the first blocks in the block map |
+| `memtest` | Run the heap allocator self-test |
 | `threads` | Thread table with states, CPU ticks and wait targets |
 | `scheduler` | Scheduler counters, quantum and mutex owners |
 | `states` | Walk a thread through all five states |
@@ -186,6 +205,7 @@ Synchronisation demos:
 | `race [n]` | Compare an unsynchronised and a mutex-protected counter |
 | `deadlock` | Intentionally block two threads on opposite mutexes; reboot QEMU to reset |
 | `lockorder` | Show ordered acquisition avoiding the deadlock |
+| `semtest` | Exercise producer/consumer counting semaphores |
 
 RAM disk:
 
@@ -197,6 +217,7 @@ RAM disk:
 | `write <file> <text>` | Append text to a file |
 | `rm <file>` | Delete a file |
 | `diskinfo` | RAM-disk capacity and usage |
+| `vfstest` | Fill the RAM disk and verify ENOSPC handling |
 
 Access control and ring 3:
 
@@ -205,6 +226,7 @@ Access control and ring 3:
 | `whoami` | Show the current security principal |
 | `su <system\|user\|restricted>` | Switch principal |
 | `permissions <file>` | Show owner, permission bits and I/O counters for a file |
+| `access_test` | Run the access-control test |
 | `usermode [fault]` | Run a ring 3 payload; `fault` tries `cli` |
 
 Applications:
